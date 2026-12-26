@@ -1,3 +1,10 @@
+Ниже — готовый `README.md` для репозитория на GitHub и короткий чек-лист по публикации. Весь текст адаптирован под финальную версию `Watch1C_improved_2.cs`[cite: 2].
+
+---
+
+### Текст для `README.md`
+
+```markdown
 # Watch1C
 
 Лёгкая служба Windows на C# для журналирования запусков процессов 1С:Предприятие (и любых других процессов) на терминальных серверах и рабочих станциях.
@@ -29,3 +36,106 @@
 
 ```cmd
 C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:exe /out:C:\Watch1C\Watch1C.exe /r:System.ServiceProcess.dll /r:System.Management.dll C:\Watch1C\Watch1C_improved_2.cs
+```
+
+### 2. Настройка `Watch1C.ini`
+
+Создайте файл `Watch1C.ini` рядом с `Watch1C.exe`:
+
+```ini
+[Settings]
+LogDir=C:\Logs
+Processes=1cv8.exe,1cv8c.exe,1cv8s.exe,1cestart.exe
+RetentionDays=30
+```
+
+| Параметр | По умолчанию | Описание |
+| :--- | :--- | :--- |
+| `LogDir` | `C:\Logs` | Папка для ежедневных файлов `YYYY-MM-DD_1c-start.csv`. Поддерживает переменные окружения и кавычки. |
+| `Processes` | `1cv8.exe,1cv8c.exe,1cv8s.exe,1cestart.exe` | Список имён исполняемых файлов через запятую (без путей). |
+| `RetentionDays` | `30` | Сколько дней хранить журналы. `0` — отключить удаление старых файлов. |
+
+> Если файл `Watch1C.ini` отсутствует, используются значения по умолчанию. Если файл существует, параметр `Processes` не должен быть пустым.
+
+### 3. Установка и запуск службы
+
+Запустите командную строку **от имени администратора**:
+
+```cmd
+C:\Watch1C\Watch1C.exe -install
+```
+
+Команда зарегистрирует службу `Watch1C` с автоматическим типом запуска (`LocalSystem`) и сразу запустит её.
+
+Проверка статуса:
+
+```cmd
+sc query Watch1C
+```
+
+### 4. Остановка и удаление службы
+
+От имени администратора:
+
+```cmd
+C:\Watch1C\Watch1C.exe -uninstall
+```
+
+Поддерживаются также варианты ключей без дефиса и со слэшем (`install`, `/install`, `uninstall`, `/uninstall`).
+
+## Формат журнала
+
+Каждый день создаётся новый файл `YYYY-MM-DD_1c-start.csv` с разделителем `;`:
+
+```csv
+Time;User;Process;PID;ParentPID;SessionID;CommandLine
+"2026-12-23 23:14:58.629";"DOMAIN\user";"1cv8.exe";"12576";"8264";"67";"""C:\Program Files (x86)\1cv8\8.3.27.1859\bin\1cv8.exe"" ENTERPRISE /IBName""Бухгалтерия"""
+```
+
+- **Time** — локальная дата и время запуска (`yyyy-MM-dd HH:mm:ss.fff`).
+- **User** — учётная запись Windows (`DOMAIN\User`).
+- **Process** — имя запущенного exe-файла.
+- **PID** / **ParentPID** — идентификатор процесса и его родителя.
+- **SessionID** — номер терминальной (RDP) сессии.
+- **CommandLine** — полная командная строка запуска.
+
+## Лог ошибок
+
+Внутренние ошибки службы записываются в `Watch1C_error.log` в папке `LogDir`. Если папка `LogDir` недоступна, файл создаётся рядом с `Watch1C.exe`.
+
+## Совет по хранению больших архивов
+
+Если требуется хранить журналы длительное время (например, `RetentionDays=180`), можно включить встроенное сжатие NTFS для папки `LogDir` (**Свойства → Другие… → Сжимать содержимое для экономии места на диске**). Текстовые CSV-файлы сжимаются в 8–10 раз без изменения кода службы.
+
+## Лицензия
+
+MIT
+```
+
+---
+
+### Как опубликовать на GitHub
+
+1. **Подготовьте папку проекта** (например, `C:\Projects\Watch1C`) со следующей структурой:
+   - `Watch1C.cs` (переименуйте `Watch1C_improved_2.cs` для аккуратности)
+   - `Watch1C.ini.example` (пример конфига)
+   - `README.md` (текст выше)
+   - `.gitignore` (чтобы не коммитить скомпилированные бинарники и реальные логи):
+     ```gitignore
+     *.exe
+     *.pdb
+     *.csv
+     *.log
+     Watch1C.ini
+     ```
+2. **Создайте новый репозиторий** на [github.com](https://github.com/new) (без добавления README и `.gitignore`, так как они уже есть локально).
+3. **Загрузите файлы через Git** (из папки проекта):
+   ```cmd
+   git init
+   git add .
+   git commit -m "Initial release: Watch1C Windows service"
+   git branch -M main
+   git remote add origin https://github.com/<ваш-логин>/Watch1C.git
+   git push -u origin main
+   ```
+4. *(Опционально)* **Опубликуйте готовый `Watch1C.exe` во вкладке Releases** — тогда пользователям не придётся компилировать код вручную. В самом репозитории хранить `.exe` не рекомендуется.
