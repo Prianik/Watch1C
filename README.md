@@ -1,10 +1,5 @@
-Ниже — готовый `README.md` для репозитория на GitHub и короткий чек-лист по публикации. Весь текст адаптирован под финальную версию `Watch1C_improved_2.cs`[cite: 2].
 
----
 
-### Текст для `README.md`
-
-```markdown
 # Watch1C
 
 Лёгкая служба Windows на C# для журналирования запусков процессов 1С:Предприятие (и любых других процессов) на терминальных серверах и рабочих станциях.
@@ -112,30 +107,3 @@ Time;User;Process;PID;ParentPID;SessionID;CommandLine
 MIT
 ```
 
----
-
-### Как опубликовать на GitHub
-
-1. **Подготовьте папку проекта** (например, `C:\Projects\Watch1C`) со следующей структурой:
-   - `Watch1C.cs` (переименуйте `Watch1C_improved_2.cs` для аккуратности)
-   - `Watch1C.ini.example` (пример конфига)
-   - `README.md` (текст выше)
-   - `.gitignore` (чтобы не коммитить скомпилированные бинарники и реальные логи):
-     ```gitignore
-     *.exe
-     *.pdb
-     *.csv
-     *.log
-     Watch1C.ini
-     ```
-2. **Создайте новый репозиторий** на [github.com](https://github.com/new) (без добавления README и `.gitignore`, так как они уже есть локально).
-3. **Загрузите файлы через Git** (из папки проекта):
-   ```cmd
-   git init
-   git add .
-   git commit -m "Initial release: Watch1C Windows service"
-   git branch -M main
-   git remote add origin https://github.com/<ваш-логин>/Watch1C.git
-   git push -u origin main
-   ```
-4. *(Опционально)* **Опубликуйте готовый `Watch1C.exe` во вкладке Releases** — тогда пользователям не придётся компилировать код вручную. В самом репозитории хранить `.exe` не рекомендуется.
